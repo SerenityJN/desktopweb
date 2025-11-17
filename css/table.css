@@ -1,0 +1,109 @@
+/* =============================
+   🌐 UNIVERSAL TABLE STYLE
+============================= */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  margin-top: 15px;
+}
+
+.table th,
+.table td {
+  border: 1px solid #e0e0e0;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.table th {
+  background-color: #1e293b;
+  color: #fff;
+  font-weight: 600;
+}
+
+.table tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+.table tr:hover {
+  background-color: #eef3ff;
+  transition: 0.2s ease-in-out;
+}
+
+/* Action buttons */
+.action-btn {
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  transition: 0.25s ease;
+}
+
+.edit-btn, .delete-btn {
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  transition: 0.25s ease;
+}
+
+.edit-btn, .action-btn.edit {
+  background-color: #2563eb;
+  color: white;
+}
+
+.review-btn {
+  background-color: #2563eb;
+  color: white;
+}
+
+.approve-btn {
+  background-color: green;
+  color: white;
+}
+
+.reject-btn {
+  background-color: red;
+  color: white;
+}
+
+.edit-btn:hover, .action-btn.edit:hover {
+  background-color: #1e40af;
+}
+
+.delete-btn, .action-btn.delete {
+  background-color: #dc2626;
+  color: white;
+}
+
+.delete-btn, .action-btn.delete:hover {
+  background-color: #b91c1c;
+}
+
+.status-confirmed {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.status-declined {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* #strands .table th {
+  background-color: #2563eb;
+}
+
+/* Enrollee table custom tweaks */
+/* #new-enrollees .table th {
+  background-color: #16a34a;
+}
+ */ 

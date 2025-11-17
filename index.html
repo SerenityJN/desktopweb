@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'"/>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/global.css">
+    <title>Enrollment Admin</title>
+</head>
+<body>
+    <main>
+        <div class="left">
+            <div class="left-layout"></div>
+            <img src="./image/logo.png" alt="TSU Logo">
+        </div>
+
+        <!-- Right Section -->
+        <div class="right">
+            <div class="login-box">
+            <h2><span style="border-left: 4px solid #f6a800; padding-left: 5px;">Administrator</span> Access</h2>
+            
+                <form id="loginForm">
+                    <input type="email" id="username" name="username" placeholder="Enter username" required>
+                    <input type="password" id="password" name="password" placeholder="Enter Password" required>
+                    <button type="submit" class="login-btn">Login</button>
+                </form>
+
+                <p id="errorMessage" style="color:red; display:none; margin-top:10px;">Invalid credentials. Try again.</p>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="./script/login.js"></script>
+</body>
+</html>

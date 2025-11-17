@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="./css/dashboard.css" />
+    <link rel="stylesheet" href="./css/global.css">
+    <link rel="stylesheet" href="./css/table.css">
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      /* Simple grid layout for forms in modals */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+      .modal-buttons {
+        text-align: right;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="logo">
+        <img src="./image/logo.png" alt="logo" class="logo-img" />
+        <h1 class="logo-text">Southville 8B<br/>Senior High School<br />Enrollment System</h1>
+      </div>
+      <nav class="nav">
+        <!-- MANAGEMENT -->
+        <p class="menu-label">Management</p>
+        <a href="#" class="nav-link active" data-page="dashboard">
+          <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-link" data-page="students">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span>Students</span>
+        </a>
+        <a href="#" class="nav-link" data-page="instructor">
+          <i class="fa-solid fa-user"></i>
+          <span>Instructors</span>
+        </a>
+        <a href="#" class="nav-link" data-page="strands">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>Strands</span>
+        </a>
+
+        <!-- ENROLLMENT -->
+        <p class="menu-label">Enrollment</p>
+        <a href="#" class="nav-link" data-page="evaluation">
+          <i class="fa-solid fa-file-circle-check"></i>
+          <span>Enrollment Review</span>
+        </a>
+        <a href="#" class="nav-link" data-page="new-enrollees">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Pending Applications</span>
+        </a>
+        <a href="#" class="nav-link" data-page="continuing-students">
+          <i class="fa-solid fa-arrow-rotate-right"></i>
+          <span>2nd Semester Enrollment</span>
+        </a>
+        <a href="#" class="nav-link" data-page="documents">
+          <i class="fa-solid fa-folder-open"></i>
+          <span>Documents</span>
+        </a>
+
+        <!-- GENERAL -->
+        <p class="menu-label">General</p>
+        <a href="#" class="nav-link" data-page="announcement">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span>Announcements</span>
+        </a>
+        <a href="#" class="nav-link" data-page="settings">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span>Settings</span>
+        </a>
+        <a href="#" id="logoutBtn" class="nav-link logout">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+
+      </nav>
+    </div>
+    <!-- Main Content -->
+    <div class="main-content">
+      <header>
+        <button id="toggleSidebar"><i class="fa-solid fa-bars"></i></button>
+        <p>Welcome Back, Admin!</p>
+      </header>
+      <div class="content">
+        <!-- DASHBOARD PAGE -->
+        <div id="dashboard" class="page">
+          <div class="header">
+            <h1>Dashboard</h1>
+          </div>
+          <!-- STAT BOXES -->
+          <div class="stats">
+            <div class="stat-box green split-box-horizontal">
+              <div class="split-section enrolled">
+                <h2 id="enrolledCount">0</h2>
+                <p>Enrolled</p>
+              </div>
+              <div class="split-section rejected">
+                <h2 id="rejectedCount">0</h2>
+                <p>Rejected</p>
+              </div>
+            </div>
+            <div class="stat-box orange">
+              <h2 id="underReviewCount">0</h2>
+              <p>Under Review</p>
+            </div>
+            <div class="stat-box blue">
+              <h2 id="newEnrolleeCount">0</h2>
+              <p>Pending</p>
+            </div>
+          </div>
+          <!-- GRID SECTION -->
+          <div class="dashboard-grid">
+            <div class="chart-container">
+              <h2>Enrollment Trends (Last 6 Months)</h2>
+              <canvas id="enrollmentChart"></canvas>
+            </div>
+            <div class="chart-container">
+              <h2>Student Distribution by Strand</h2>
+              <canvas id="strandChart"></canvas>
+            </div>
+          </div>
+          <div class="quick-actions">
+              <h2>Quick Actions</h2>
+              <div class="actions">
+                <button data-page="evaluation">📋 Evaluation</button>
+                <button data-page="new-enrollees">📂 New Enrollees</button>
+                <button data-page="strand">📊 Strand</button>
+                <button data-page="announcement">📊 Announcement</button>
+              </div>
+              <div class="announcement">
+                <h2>Admin Notices</h2>
+                <p>📢 Enrollment deadline: <strong>October 30, 2025</strong></p>
+                <p>⚠️ 5 students have incomplete documents.</p>
+              </div>
+            </div>
+        </div>
+
+        <!-- OTHER PAGES -->
+        <section id="students" class="page" style="display: none">
+          <div class="header">
+            <h1>Student List</h1>
+          </div>
+
+          <div class="search-bar">
+            <input type="text" id="searchStudents" placeholder="Search Student by Name, LRN, or Strand..." />
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>LRN</th>
+                <th>Name</th>
+                <th>Strand</th>
+                <th>Year Level</th>
+                <th>Semester</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="studentList">
+              <tr><td colspan="6">Loading students...</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="instructor" class="page" style="display: none">
+          <div class="header">
+            <h1>Instructor</h1>
+            <button id="addInstructorBtn" class="add-btn">+ Add Instructor</button>
+          </div>
+
+          <div class="search-bar">
+            <input type="text" id="searchInstructor" placeholder="Search Instructor..." />
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>STD_ID</th>
+                <th>LRN</th>
+                <th>Name</th>
+                <th>Strand</th>
+                <th>Year</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="instructorList">
+              <tr><td colspan="5">Loading Instructor...</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+
+        <section id="strands" class="page" style="display: none">
+          <div class="header">
+            <h2>Strand Management</h2>
+            <button id="addStrandBtn" class="add-btn">+ Add Strand</button>
+          </div>
+
+          <div class="search-bar">
+            <input type="text" id="searchStrand" placeholder="Search strand..." />
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Strand Code</th>
+                <th>Strand Name</th>
+                <th>Description</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="strandList">
+              <tr><td colspan="5">Loading strands...</td></tr>
+            </tbody>
+          </table>
+
+
+          <div class="modal" id="strandModal">
+            <div class="modal-content">
+              <span class="close" id="closeStrandModal">&times;</span>
+              <h2 id="strandModalTitle">Add Strand</h2>
+              <form id="strandForm">
+                <input type="hidden" id="strandId" />
+
+                <label for="strandCode">Strand Code</label>
+                <input type="text" id="strandCode" placeholder="e.g. STEM" required />
+
+                <label for="strandName">Strand Name</label>
+                <input type="text" id="strandName" placeholder="e.g. Science, Technology, Engineering, and Mathematics" required />
+
+                <label for="strandDesc">Description</label>
+                <textarea id="strandDesc" rows="3" placeholder="Optional description..."></textarea>
+
+                <div class="modal-buttons">
+                  <button type="button" id="cancelStrandBtn">Cancel</button>
+                  <button type="submit" class="btn-primary">Save Strand</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+
+
+        <!-- 🧾 EVALUATION PAGE -->
+        <section class="page" id="evaluation" style="display: none">
+          <div class="header">
+            <h1>Evaluation - Under Review Students</h1>
+          </div>
+
+          <div class="filter_enrollees">
+            <div class="show-entries">
+              <label>
+                Show
+                <select id="entriesEvaluation">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="15">15</option>
+                </select>
+                entries
+              </label>
+            </div>
+            <div class="search-bar">
+              <input
+                type="search"
+                id="searchEvaluation"
+                placeholder="Search by name or strand..."
+              />
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>LRN</th>
+                <th>Name</th>
+                <th>Strand</th>
+                <th>Student Type</th>
+                <th>Status</th>
+                <th>View Full Details</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="evaluationBody">
+              <tr>
+                <td colspan="7">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div id="evaluationDocModal" class="modal">
+          <div class="modal-content" style="max-width: 700px; text-align: center;">
+            <span class="close" id="closeEvaluationDocModal">&times;</span>
+            <h3>Student Document</h3>
+            <img id="evaluationDocPreview" src="" alt="Document Preview"
+                style="width:100%; border-radius:10px; margin-top:10px;" />
+          </div>
+        </div>
+
+        <div id="studentDetailsModal" class="modal">
+          <div class="modal-content split-modal">
+            
+            
+            <div class="modal-left">
+              <div class="modal-header">
+              <h3 class="modal-title">Student Details</h3>
+              <span class="close" id="closeStudentDetailsModal">&times;</span>
+            </div>
+              <div id="studentDetailsContent" class="student-details-content">
+                <!-- Student details will be populated here -->
+              </div>
+              
+              <div class="documents-section">
+                <h4>Available Documents</h4>
+                <div id="documentButtons" class="document-buttons">
+                  <!-- Document buttons will be populated here -->
+                </div>
+              </div>
+            </div>
+            
+            <div class="modal-right">
+              <div class="document-preview-header">
+                <h4>Document Preview</h4>
+              </div>
+              <div id="documentPreview" class="document-preview">
+                <p>Select a document to preview</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="temporaryModal" class="reject-modal" style="display:none;">
+          <div class="reject-modal-content">
+            <h3>Temporary Enrollment</h3>
+            <p id="temporaryStudentName" style="margin-bottom: 10px;"></p>
+
+            <label for="temporaryReasonSelect">Select Reason:</label>
+            <select id="temporaryReasonSelect">
+              <option value="Pending final document submission">Pending final document submission</option>
+              <option value="Waiting for clearance">Waiting for clearance</option>
+              <option value="Conditional acceptance">Conditional acceptance</option>
+              <option value="Other">Other (Specify below)</option>
+            </select>
+
+            <textarea id="temporaryCustomReason" placeholder="Enter custom reason..." style="display:none;margin-top:10px;"></textarea>
+
+            <div class="modal-actions">
+              <button id="cancelTemporaryBtn">Cancel</button>
+              <button id="confirmTemporaryBtn" class="accept_btn">Temporary Enrolled</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rejectModal" class="reject-modal" style="display:none;">
+          <div class="reject-modal-content">
+            <h3>Reject Enrollment</h3>
+            <p id="rejectStudentName" style="margin-bottom: 10px;"></p>
+
+            <label for="rejectReasonSelect">Select Reason:</label>
+            <select id="rejectReasonSelect">
+              <option value="Incomplete or missing documents">Incomplete or missing documents</option>
+              <option value="Documents unclear or not valid">Documents unclear or not valid</option>
+              <option value="No available slot / capacity reached">No available slot / capacity reached</option>
+              <option value="Other">Other (Specify below)</option>
+            </select>
+
+            <textarea id="rejectCustomReason" placeholder="Enter custom reason..." style="display:none;margin-top:10px;"></textarea>
+
+            <div class="modal-actions">
+              <button id="cancelRejectBtn">Cancel</button>
+              <button id="confirmRejectBtn" class="danger">Reject</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEW ENROLLEES PAGE -->
+        <section class="page" id="new-enrollees" style="display: none">
+          <div class="header" id="headerEnrollee">
+            <h1>New Enrollees</h1>
+            <button class="add-btn" id="addEnrolleeBtn">
+              <i class="fa-solid fa-user-plus"></i> Add New Enrollee
+            </button>
+          </div>
+          <div class="filter_enrollees">
+            <div class="show-entries">
+              <label>
+                Show
+                <select id="entriesCount">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="15">15</option>
+                </select>
+                entries
+              </label>
+            </div>
+            <div class="search-bar">
+              <input
+                type="search"
+                id="searchEnrollees"
+                placeholder="Search by name or strand..."
+              />
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+          </div>
+            
+          <!-- ADD/EDIT ENROLLEE MODAL -->
+          <div id="enrolleeModal" class="modal">
+            <div class="modal-content">
+              <span class="close" id="closeEnrolleeModal">&times;</span>
+              <h2 id="enrolleeModalTitle">Add New Enrollee</h2>
+              <form id="enrolleeForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="enrolleeLRN">LRN (Learner Reference Number)</label>
+                    <input type="text" id="enrolleeLRN" name="LRN" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="enrolleeFirstname">First Name</label>
+                    <input type="text" id="enrolleeFirstname" name="firstname" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="enrolleeLastname">Last Name</label>
+                    <input type="text" id="enrolleeLastname" name="lastname" required>
+                  </div>
+                   <div class="form-group">
+                    <label for="enrolleeLastname">Suffix</label>
+                    <input type="text" id="enrolleeLastname" name="lastname" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="enrolleeSex">Sex</label>
+                    <select id="enrolleeSex" name="sex" required>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="enrolleeAge">Age</label>
+                    <input type="number" id="enrolleeAge" name="age" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="enrolleeAddress">Address</label>
+                    <input type="text" id="enrolleeAddress" name="home_add" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="enrolleeContact">Contact No.</label>
+                    <input type="text" id="enrolleeContact" name="cpnumber" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="enrolleeStudentType">Student Type</label>
+                    <select id="enrolleeStudentType" name="student_type" required>
+                      <option value="New Enrollee">New Enrollee</option>
+                      <option value="Transferee">Transferee</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="enrolleeStrand">Strand</label>
+                    <select id="enrolleeStrand" name="strand" required>
+                      <option value="">Loading strands...</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="modal-buttons">
+                  <button type="button" id="cancelEnrolleeBtn">Cancel</button>
+                  <button type="submit" class="add-btn">Save Enrollee</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>LRN</th>
+                <th>Name</th>
+                <th>Sex</th>
+                <th>Age</th>
+                <th>Address</th>
+                <th>Contact No.</th>
+                <th>Student Type</th>
+                <th>Enrollment Status</th>
+                <th>Strand</th>
+                <th>Documents</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="enrolleesBody">
+              <tr>
+                <td colspan="11">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        
+        <!-- 2nd SEMESTER ENROLLMENT PAGE -->
+<section id="continuing-students" class="page" style="display: none">
+    <div class="header">
+        <h1>2nd Semester Enrollment</h1>
+    </div>
+
+    <!-- Enrollment Controls -->
+    <div class="enrollment-controls">
+        <div class="control-card">
+            <h3>Enrollment Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalEnrolled">0</span>
+                    <span class="stat-label">Total Enrolled</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="strandCount">0</span>
+                    <span class="stat-label">Strands</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="newEnrollments">0</span>
+                    <span class="stat-label">New This Week</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currently Enrolled Students -->
+    <div class="section-title">
+        <h2>Currently Enrolled Students</h2>
+    </div>
+
+    <div class="filter_enrollees">
+        <div class="show-entries">
+            <label>
+                Show
+                <select id="entriesSecondSemester">
+                    <option value="10">10</option>
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                entries
+            </label>
+        </div>
+        <div class="search-bar">
+            <input type="search" id="searchSecondSemester" placeholder="Search by name, LRN, or strand..." />
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>LRN</th>
+                <th>Name</th>
+                <th>Strand</th>
+                <th>Year Level</th>
+                <th>Enrollment Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="secondSemesterBody">
+            <tr>
+                <td colspan="8">Loading enrolled students...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="pagination">
+        <div class="pagination-info">
+            Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> students
+        </div>
+    </div>
+</section>
+
+<section id="documents" class="page" style="display: none">
+    <div class="header">
+        <h1>Document Printing System</h1>
+        <p>Generate and print student documents</p>
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-section">
+        <div class="search-card">
+            <h3>Find Student</h3>
+            <div class="search-controls">
+                <input type="text" id="studentSearch" placeholder="Enter LRN or Student Name..." class="search-input">
+                <button onclick="searchStudent()" class="btn-primary">Search</button>
+            </div>
+            <div id="searchResults" class="search-results">
+                <!-- Search results will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Selection -->
+    <div id="documentSelection" class="document-selection" style="display: none;">
+        <h3>Select Document to Print</h3>
+        <div class="document-cards">
+            <div class="doc-card" onclick="generateDocument('enrollment-certificate')">
+                <div class="doc-icon">🎫</div>
+                <h4>Certificate of Enrollment</h4>
+                <p>Official proof of current enrollment status</p>
+            </div>
+            
+            <div class="doc-card" onclick="generateDocument('good-moral')">
+                <div class="doc-icon">⭐</div>
+                <h4>Certificate of Good Moral</h4>
+                <p>Character certification for various purposes</p>
+            </div>
+            
+            <div class="doc-card" onclick="generateDocument('diploma')">
+                <div class="doc-icon">📜</div>
+                <h4>Diploma</h4>
+                <p>Graduation certificate (for completing students)</p>
+            </div>
+            
+            <div class="doc-card" onclick="generateDocument('form137')">
+                <div class="doc-icon">📋</div>
+                <h4>Form 137</h4>
+                <p>Permanent record and transcript</p>
+            </div>
+            
+            <div class="doc-card" onclick="generateDocument('report-card')">
+                <div class="doc-icon">📊</div>
+                <h4>Report Card</h4>
+                <p>Grading sheet for current semester</p>
+            </div>
+            
+            <div class="doc-card" onclick="generateDocument('transcript')">
+                <div class="doc-icon">📑</div>
+                <h4>Transcript of Records</h4>
+                <p>Official academic transcript</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Preview Modal -->
+    <div id="documentPreview" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>Document Preview</h3>
+                <span class="close" onclick="closePreview()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="previewContent" class="preview-content">
+                    <!-- Document content will be rendered here -->
+                </div>
+                <div class="preview-actions">
+                    <button onclick="printDocument()" class="btn-primary">🖨️ Print Document</button>
+                    <button onclick="closePreview()" class="btn-cancel">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+        
+
+        <!-- 📢 ANNOUNCEMENT PAGE -->
+        <section id="announcement" class="page" style="display: none">
+            <div class="header">
+                <h1>Announcements</h1>
+                <button class="add-btn" id="addAnnouncementBtn">
+                <i class="fa-solid fa-plus"></i> New Announcement
+                </button>
+            </div>
+
+            <!-- Filter + Search -->
+            <div class="filter_enrollees">
+                <div class="show-entries">
+                <label>
+                    Filter by Status:
+                    <select id="filterStatus">
+                        <option value="all">All</option>
+                        <option value="active">Active</option>
+                        <option value="draft">Draft</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                </label>
+                </div>
+                <div class="search-bar">
+                <input type="search" id="searchAnnouncements" placeholder="Search title..." />
+                <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+            </div>
+
+            <!-- Announcement Table -->
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Message</th>
+                  <th>Status</th>
+                  <th>Publish Date</th>
+                  <th>Expires</th>
+                  <th>Image</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="announcementBody">
+                <tr><td colspan="9">Loading announcements...</td></tr>
+              </tbody>
+            </table>
+
+            <!-- 📋 Add/Edit Announcement Modal -->
+              <div id="announcementModal" class="modal">
+                <div class="modal-content">
+                  <span class="close" id="closeAnnouncementModal">&times;</span>
+                  <h2 id="modalTitle">Create Announcement</h2>
+                  <form id="announcementForm" enctype="multipart/form-data">
+                    <input type="hidden" name="id">
+                    <div class="form-grid">
+                      <div>
+                        <label>Category</label>
+                        <select name="category" id="announcementCategory" required>
+                          
+                        </select>
+                      </div>
+
+                      <div>
+                        <label>Template</label>
+                        <select id="announcementTemplate">
+                          <option value="">— Select template (optional) —</option>
+                          
+                        </select>
+                      </div>
+
+                      <div>
+                        <label>Title</label>
+                        <input type="text" name="title" id="announcementTitle" required />
+                      </div>
+
+                      <div>
+                        <label>Short Description (shown on list)</label>
+                        <input type="text" name="short_description" id="announcementShort" placeholder="Auto-generated from message (editable)" />
+                      </div>
+
+                      <div class="wide">
+                        <label>Message (full content)</label>
+                        <textarea name="message" id="announcementMessage" rows="6" required></textarea>
+                        <small>Tip: Use the Template dropdown to insert a starting text. You can edit it freely.</small>
+                      </div>
+
+                      <div>
+                        <label>Publish Date</label>
+                        <input type="date" name="publish_date" id="publishDate" />
+                      </div>
+
+                      <div>
+                        <label>Expire Date (optional)</label>
+                        <input type="date" name="expire_date" id="expireDate" />
+                      </div>
+
+                      <div>
+                        <label>Status</label>
+                        <select name="status" id="announcementStatus">
+                          <option value="active">Active</option>
+                          <option value="featured">Featured</option>
+                          <option value="draft">Draft</option>
+                          <option value="archived">Archived</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label>
+                          <input type="checkbox" name="is_featured" value="1">
+                          Mark as Featured/Urgent Announcement
+                        </label>
+                      </div>
+
+                      <div>
+                        <label>Upload Image</label>
+                        <input type="file" name="image" accept="image/*" />
+                      </div>
+                    </div>
+
+                    <button type="submit" class="add-btn" style="margin-top: 15px">
+                      Save Announcement
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+            <!-- Image Preview Modal -->
+          <div id="imageModal" class="modal">
+            <div class="modal-content" style="max-width: 600px; text-align: center;">
+              <span class="close" id="closeImageModal">&times;</span>
+              <h3>Announcement Image</h3>
+              <img id="announcementImagePreview" src="" alt="Announcement Image" style="width:100%; border-radius:10px; margin-top:10px;" />
+            </div>
+          </div>
+        </section>
+
+<!-- SETTINGS PAGE -->
+<section id="settings" class="page" style="display: none">
+  <div class="header">
+    <h1>Enrollment Period Settings</h1>
+  </div>
+
+  <div class="settings-container">
+    <!-- First Semester Enrollment -->
+    <div class="settings-box">
+      <div class="settings-header">
+        <h2>1st Semester Enrollment</h2>
+        <div class="status-indicator">
+          <span id="firstSemesterStatusText" class="status-text">Enrollment is currently CLOSED</span>
+          <span id="firstSemesterStatusBadge" class="status-badge closed">CLOSED</span>
+        </div>
+      </div>
+      
+      <div class="enrollment-dates">
+        <div class="date-input-group">
+          <label for="firstSemesterStart">Start Date:</label>
+          <input type="date" id="firstSemesterStart" class="date-picker">
+        </div>
+        <div class="date-input-group">
+          <label for="firstSemesterEnd">End Date:</label>
+          <input type="date" id="firstSemesterEnd" class="date-picker">
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button id="toggleFirstSemesterBtn" class="btn-success">Open Enrollment</button>
+        <button id="saveFirstSemesterBtn" class="btn-primary">Save Dates</button>
+      </div>
+    </div>
+
+    <!-- Second Semester Enrollment -->
+    <div class="settings-box">
+      <div class="settings-header">
+        <h2>2nd Semester Enrollment</h2>
+        <div class="status-indicator">
+          <span id="secondSemesterStatusText" class="status-text">Enrollment is currently CLOSED</span>
+          <span id="secondSemesterStatusBadge" class="status-badge closed">CLOSED</span>
+        </div>
+      </div>
+      
+      <div class="enrollment-dates">
+        <div class="date-input-group">
+          <label for="secondSemesterStart">Start Date:</label>
+          <input type="date" id="secondSemesterStart" class="date-picker">
+        </div>
+        <div class="date-input-group">
+          <label for="secondSemesterEnd">End Date:</label>
+          <input type="date" id="secondSemesterEnd" class="date-picker">
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button id="toggleSecondSemesterBtn" class="btn-success">Open Enrollment</button>
+        <button id="saveSecondSemesterBtn" class="btn-primary">Save Dates</button>
+      </div>
+    </div>
+  </div>
+</section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bcryptjs/2.4.3/bcrypt.min.js"></script>
+    <script src="./script/dashboard.js"></script>
+  </body>
+</html>

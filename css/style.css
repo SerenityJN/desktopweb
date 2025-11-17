@@ -1,0 +1,172 @@
+/* === General Layout === */
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  background: #f9fafc;
+  overflow: hidden;
+}
+
+main {
+  height: 100vh;
+  display: flex;
+  transition: all 0.3s ease;
+}
+
+/* === Left Section === */
+.left {
+  position: relative;
+  width: 35%;
+  background: url("../image/school.jpg") center/cover no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.left-layout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(20, 39, 78, 0.7);
+  z-index: 1;
+}
+
+.left img {
+  height: 200px;
+}
+
+/* === Right Section === */
+.right {
+  width: 65%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f9fafc;
+  transition: all 0.4s ease;
+}
+
+/* === Login Box === */
+.login-box {
+  width: 400px;
+  background: #fff;
+  padding: 40px 35px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.login-box h2 {
+  font-size: 22px;
+  margin-bottom: 25px;
+  font-weight: 600;
+  color: #2c3e50;
+  text-align: left;
+}
+
+.highlight {
+  border-left: 4px solid #f6a800;
+  padding-left: 8px;
+  color: #1a1a1a;
+}
+
+/* === Inputs === */
+.login-box input {
+  width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.3s;
+}
+
+.login-box input:focus {
+  border-color: #f6a800;
+  box-shadow: 0 0 4px rgba(246, 168, 0, 0.5);
+}
+
+/* === Button === */
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #f6a800, #e59a00);
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 15px;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s ease;
+  margin-top: 10px;
+}
+
+.login-btn:hover {
+  background: linear-gradient(135deg, #e59a00, #d08700);
+  transform: translateY(-2px);
+}
+
+/* === Error Message === */
+.error-msg {
+  display: none;
+  color: #e74c3c;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+/* === Fullscreen & Resize Effect === */
+@media screen and (min-width: 1200px) {
+  .login-box {
+    transform: scale(1.1);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .left .logo {
+    transform: scale(1.1);
+  }
+}
+
+/* === Responsive === */
+@media (max-width: 850px) {
+  main {
+    flex-direction: column;
+  }
+
+  .left {
+    width: 100%;
+    height: 30vh;
+  }
+
+  .right {
+    width: 100%;
+    height: 70vh;
+  }
+
+  .login-box {
+    width: 90%;
+    max-width: 380px;
+  }
+}
+
+/* === Small devices (phones) === */
+@media (max-width: 500px) {
+  .login-box {
+    width: 90%;
+    padding: 25px 20px;
+  }
+
+  .login-box h2 {
+    font-size: 18px;
+  }
+
+  .login-btn {
+    font-size: 14px;
+  }
+}
