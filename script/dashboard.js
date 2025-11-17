@@ -1,5 +1,200 @@
 const API_BASE = "https://desktop-backend.onrender.com";
 
+document.getElementById("downloadExcel").addEventListener("click", async () => {
+  try {
+    const originalText = document.getElementById("downloadExcel").textContent;
+    document.getElementById("downloadExcel").textContent = "Generating Excel...";
+    document.getElementById("downloadExcel").disabled = true;
+
+    // Fetch enrolled and temporary enrolled students
+    const response = await authFetch(`${API_BASE}/api/export/student-data`);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const data = await response.json();
+
+    if (!data || data.length === 0) {
+      alert("No enrolled students found to export");
+      return;
+    }
+
+    const wb = XLSX.utils.book_new();
+
+    // Format date function
+    const formatDate = (dateString) => {
+      if (!dateString) return '';
+      
+      try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return dateString;
+        
+        // Format as YYYY-MM-DD
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        
+        return `${year}-${month}-${day}`;
+      } catch (error) {
+        console.error('Error formatting date:', error);
+        return dateString;
+      }
+    };
+
+    // Create data array with your specific field order and formatted dates
+    const excelData = data.map(student => [
+      student.LRN || '',
+      student.firstname || '',
+      student.lastname || '',
+      student.middlename || '',
+      student.suffix || '',
+      student.age || '',
+      student.sex || '',
+      student.status || '',
+      student.nationality || '',
+      formatDate(student.birthdate), // Format the birthdate
+      student.birth_province || '',
+      student.birth_municipality || '',
+      student.religion || '',
+      student.cpnumber || '',
+      student.home_add || '',
+      student.email || '',
+      student.yearlevel || '',    
+      student.semester || '',
+      student.school_year || '',
+      student.enrollment_status || '',
+      student.strand || '',
+      student.student_type || '',
+      student.ip_community || '',
+      student.ip_specify || '',
+      student.fourps_beneficiary || '',
+      student.fourps_id || '',
+      student.FathersName || '',
+      student.FathersContact || '',
+      student.MothersName || '',
+      student.MothersContact || '',
+      student.GuardianName || '',
+      student.GuardianContact || ''
+    ]);
+
+    // Add header row
+    const headers = [
+      'LRN',
+      'First Name',
+      'Last Name',
+      'Middle Name',
+      'Suffix',
+      'Age',
+      'Gender',
+      'Civil Status',
+      'Nationality',
+      'Birth Date',
+      'Birth Province',
+      'Birth Municipality',
+      'Religion',
+      'Contact Number',
+      'Home Address',
+      'Email',
+      'Year Level',
+      'Semester',
+      'School Year',
+      'Enrollment Status',
+      'Strand',
+      'Student Type',
+      'IP Community',
+      'IP Specify',
+      '4Ps Beneficiary',
+      '4Ps ID',
+      'Father\'s Name',
+      'Father\'s Contact',
+      'Mother\'s Name',
+      'Mother\'s Contact',
+      'Guardian\'s Name',
+      'Guardian\'s Contact'
+    ];
+
+    // Combine headers and data
+    const allData = [headers, ...excelData];
+
+    const ws = XLSX.utils.aoa_to_sheet(allData);
+
+    // Set column widths
+    const colWidths = [
+      { wch: 12 }, // LRN
+      { wch: 15 }, // First Name
+      { wch: 15 }, // Last Name
+      { wch: 15 }, // Middle Name
+      { wch: 8 },  // Suffix
+      { wch: 5 },  // Age
+      { wch: 8 },  // Gender
+      { wch: 12 }, // Civil Status
+      { wch: 12 }, // Nationality
+      { wch: 12 }, // Birth Date
+      { wch: 15 }, // Birth Province
+      { wch: 18 }, // Birth Municipality
+      { wch: 12 }, // Religion
+      { wch: 15 }, // Contact Number
+      { wch: 25 }, // Home Address
+      { wch: 20 }, // Email
+      { wch: 12 }, // Year Level
+      { wch: 10 }, // Semester
+      { wch: 12 }, // School Year
+      { wch: 18 }, // Enrollment Status
+      { wch: 20 }, // Strand
+      { wch: 15 }, // Student Type
+      { wch: 15 }, // IP Community
+      { wch: 15 }, // IP Specify
+      { wch: 15 }, // 4Ps Beneficiary
+      { wch: 12 }, // 4Ps ID
+      { wch: 20 }, // Father's Name
+      { wch: 15 }, // Father's Contact
+      { wch: 20 }, // Mother's Name
+      { wch: 15 }, // Mother's Contact
+      { wch: 20 }, // Guardian's Name
+      { wch: 15 }  // Guardian's Contact
+    ];
+    
+    ws['!cols'] = colWidths;
+
+    // Style the header row
+    if (allData.length > 0) {
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      for (let C = range.s.c; C <= range.e.c; ++C) {
+        const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
+        if (ws[cellAddress]) {
+          ws[cellAddress].s = {
+            font: { bold: true },
+            fill: { fgColor: { rgb: "D3D3D3" } }
+          };
+        }
+      }
+    }
+
+    XLSX.utils.book_append_sheet(wb, ws, "Enrolled Students");
+
+    // Add metadata
+    wb.Props = {
+      Title: "Enrolled Students Export",
+      Subject: "Complete enrolled and temporary enrolled student information",
+      Author: "School Management System",
+      CreatedDate: new Date()
+    };
+
+    const timestamp = new Date().toISOString().slice(0, 10);
+    const filename = `enrolled_students_${timestamp}.xlsx`;
+    
+    XLSX.writeFile(wb, filename);
+
+  } catch (error) {
+    console.error("Excel export error:", error);
+    alert("Error generating Excel file: " + error.message);
+  } finally {
+    document.getElementById("downloadExcel").textContent = "Download Excel";
+    document.getElementById("downloadExcel").disabled = false;
+  }
+});
+
 // ============================
 // Role Management System
 // ============================
