@@ -143,11 +143,6 @@
                 <button data-page="strand">📊 Strand</button>
                 <button data-page="announcement">📊 Announcement</button>
               </div>
-              <div class="announcement">
-                <h2>Admin Notices</h2>
-                <p>📢 Enrollment deadline: <strong>October 30, 2025</strong></p>
-                <p>⚠️ 5 students have incomplete documents.</p>
-              </div>
             </div>
         </div>
 
@@ -155,6 +150,7 @@
         <section id="students" class="page" style="display: none">
           <div class="header">
             <h1>Student List</h1>
+            <button id="downloadExcel" class="add-btn">Download Excel</button>
           </div>
 
           <div class="search-bar">
@@ -874,6 +870,7 @@
       </div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bcryptjs/2.4.3/bcrypt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <script src="./script/dashboard.js"></script>
   </body>
 </html>
